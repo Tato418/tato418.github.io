@@ -2,7 +2,8 @@
 
 ## Overview
 
-This is a Jekyll blog using the **Chirpy** theme (`jekyll-theme-chirpy ~> 7.5`, installed 7.5.0),
+This is a Jekyll blog using the **Chirpy** theme (`jekyll-theme-chirpy ~> 7.6.0`, pinned in the
+Gemfile because `_includes/head.html` and `_includes/refactor-content.html` are copies of 7.6.0),
 deployed to Cloudflare Pages (primary, `tatos.net`) **and** mirrored to a GitHub Pages backup
 (`tato418.github.io`). Site identity lives in `_config.yml`:
 
@@ -387,6 +388,10 @@ shown at 112px/56px). The full-size `avatar.webp` stays for `social_preview_imag
 the About page.
 
 ### Overridden theme includes / data
+- **Theme version:** both copies below come from Chirpy **7.6.0**, so the Gemfile pins
+  `~> 7.6.0`. Run Jekyll with `bundle exec` and restart `jekyll serve` after any theme
+  update: a server started on 7.5.0 rendered 7.6.0's head with an empty Bootstrap
+  `href` (7.6.0 reads it from `site.data.origin.cors.bootstrap`, which 7.5.0 lacks).
 - `_includes/refactor-content.html` — full copy of Chirpy's file with ONE changed line
   (see the comment at its top); re-copy + re-apply on theme upgrades.
 - `_includes/head.html` — copy of Chirpy 7.6.0's head with ONE change: the theme CSS URL
