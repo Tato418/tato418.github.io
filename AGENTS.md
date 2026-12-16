@@ -178,8 +178,9 @@ Past posts also use sizing attributes: `{: w="700" h="400" }`.
 The site UI is English (`lang: en`); individual posts may be in Spanish. A post can
 optionally have a **linked translation**: a separate post file in the other language.
 
-**Spanish-only post** — just set `lang: es` in front matter. It gets an "ES" badge on
-post cards, the archive and the "Recently Updated" panel, and `<html lang="es">`.
+**Spanish-only post** — just set `lang: es` in front matter. Its post cards show a
+language icon + "ES" at the right end of the meta row (related-post cards: next to the
+date), and the page gets `<html lang="es">`. The archive list shows no marker.
 
 **Post + translation** — two files that share a `translation_key`:
 
@@ -209,8 +210,8 @@ Rules:
   the sitemap and the RSS feed, and category/tag *counts* still include it.
 - **Buttondown:** adding the translation file counts as a new post, so CI creates a
   second **draft** email. Delete or send it from the dashboard as you prefer.
-- Language labels/badges exist for `en` and `es` (`READ_IN` / `BADGE_TITLE` in the
-  script); add an entry there before using another language.
+- Language labels exist for `en` and `es` (`READ_IN` / `BADGE_TITLE` / `LANG_NAME`
+  in the script); add an entry there before using another language.
 
 ## Custom Layouts & Tabs
 
