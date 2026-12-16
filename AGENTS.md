@@ -322,13 +322,32 @@ reference with `![alt](/assets/img/path/image.webp){: .shadow }`.
 
 ### "New version available" update toast
 `_includes/metadata-hook.html` also injects an update toast (`.tato-update-toast`).
-Every page bakes the build-stamp `loadedVersion = {{site.time | date: "%Y%m%d%H%M%S"}}`;
-the script re-fetches the homepage cache-busted (`/?vcheck=<ts>` to bypass browser +
-Fastly CDN cache) every 5 min / on tab focus / 3s after load, and shows a Reload toast
-whenever the live stamp differs from the page's loaded one. Any push (incl. styling-only)
-retriggers it because `site.time` changes per build. No plugins/version.json needed.
-If the homepage gets heavy: swap the fetch target to a lighter always-present page that
-still contains the `loadedVersion` marker.
+Every page bakes the build-stamp `loadedVersion = {{site.time | date: "%Y%m%d%H%M%S"}}`,
+and `version.txt` (repo root, `layout: null`, served at `/version.txt`) holds the same
+stamp. The script fetches `/version.txt?v=<ts>` cache-busted (browser + Fastly CDN on
+the GitHub Pages mirror) 3s after load, every 5 min and on tab focus, throttled to one
+check per 60s, and shows a Reload toast when the live stamp differs. A dismissed toast
+stays dismissed for that deploy (sessionStorage holds the *remote* stamp). Any push
+(incl. styling-only) retriggers it because `site.time` changes per build.
+
+### Fonts
+Fonts load from ONE `<link>` in `<head>`: Chirpy emits `site.data.origin.cors.webfonts`,
+overridden in `_data/origin/cors.yml` (Roboto Slab, JetBrains Mono, Open Sans). Do not
+`@import` fonts in the SCSS (that chains the font CSS behind the theme CSS). The font
+rules at the top of `assets/css/jekyll-theme-chirpy.scss` also list the theme's leftover
+Lato / Source Sans selectors (TOC, search, pagination, tags) — if a theme upgrade adds
+new ones, they fall back to the system sans-serif until added there.
+
+### Avatar
+`avatar:` in `_config.yml` and the author card use `assets/img/avatar-256.webp` (256px,
+shown at 112px/56px). The full-size `avatar.webp` stays for `social_preview_image` and
+the About page.
+
+### Overridden theme includes / data
+- `_includes/refactor-content.html` — full copy of Chirpy's file with ONE changed line
+  (see the comment at its top); re-copy + re-apply on theme upgrades.
+- `_data/locales/en.yml`, `_data/origin/cors.yml` — partial files, deep-merged over
+  the theme's; only list the keys being changed.
 
 ### Consistency checks before committing
 - `description` (not `excerpt`) present on every post.
