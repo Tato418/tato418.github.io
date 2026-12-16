@@ -96,6 +96,8 @@ toc: true
   (`+0000`, `+0100`, `+0200`, `-0400`) — `timezone:` is intentionally left empty in
   `_config.yml`, so the per-post offset is the source of truth. Keep the author's offset.
 - CTF writeups also set `hidden: true`.
+- Spanish posts set `lang: es`; translated pairs share a `translation_key` (see
+  "Bilingual posts").
 
 ### 3. Header Images
 
@@ -171,6 +173,44 @@ Past posts also use sizing attributes: `{: w="700" h="400" }`.
 - YouTube: `{% include embed/youtube.html id='...' %}`
 - Spotify: raw `<iframe>` with `src="https://open.spotify.com/embed/..."`
 
+## Bilingual posts (English / Spanish)
+
+The site UI is English (`lang: en`); individual posts may be in Spanish. A post can
+optionally have a **linked translation**: a separate post file in the other language.
+
+**Spanish-only post** — just set `lang: es` in front matter. It gets an "ES" badge on
+post cards, the archive and the "Recently Updated" panel, and `<html lang="es">`.
+
+**Post + translation** — two files that share a `translation_key`:
+
+```yaml
+# _posts/2026-12-15-xuper-tv-del-anuncio-al-troyano.md   (original, Spanish)
+lang: es
+translation_key: xuper-tv
+
+# _posts/2026-12-15-xuper-tv-from-instagram-ad-to-trojan.md   (translation, English)
+translation_key: xuper-tv          # omit lang → site.lang (en)
+hidden: true                       # optional: keep only the original on the home page
+```
+
+What that gives you (all from `_includes/metadata-hook.html`):
+- `<link rel="alternate" hreflang="…">` for every version + `x-default` (the English
+  one) in `<head>`, rendered at build time — tells search engines they are translations,
+  not duplicate content.
+- A "Read in English" / "Leer en español" link at the top of each version
+  (`.tato-lang-switch`), labelled in the *target* language.
+- Each version keeps its own slug/URL and its own `description`, `title`, image `alt`.
+
+Rules:
+- `translation_key` is any stable string; the same value on both files, unique per pair.
+- Use the same `date` (± minutes) and header `image` on both versions.
+- `hidden: true` only removes a post from the home list; it stays in archives, search,
+  categories/tags, the sitemap and the RSS feed.
+- **Buttondown:** adding the translation file counts as a new post, so CI creates a
+  second **draft** email. Delete or send it from the dashboard as you prefer.
+- Language labels/badges exist for `en` and `es` (`READ_IN` / `BADGE_TITLE` in the
+  script); add an entry there before using another language.
+
 ## Custom Layouts & Tabs
 
 The site overrides/extends Chirpy with hand-written files — treat these as owned code,
@@ -178,8 +218,9 @@ never clobbered by a theme upgrade:
 
 | File | Purpose |
 |---|---|
-| `_layouts/ctf.html` | Card list + frontend pagination for `/ctfs/` |
-| `_layouts/personal.html` | Card list + frontend pagination for `/personal/` |
+| `_includes/card-list.html` | Shared card list + frontend pagination (params: `category`, `icon`, `id`) |
+| `_layouts/ctf.html` | `/ctfs/` — calls `card-list.html` with `category="CTF"` |
+| `_layouts/personal.html` | `/personal/` — calls `card-list.html` with `category="Personal"` |
 | `_tabs/ctfs.md` | CTF tab (`layout: ctf`) |
 | `_tabs/personal.md` | Personal tab (`layout: personal`) |
 
