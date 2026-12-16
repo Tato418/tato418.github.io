@@ -204,8 +204,9 @@ What that gives you (all from `_includes/metadata-hook.html`):
 Rules:
 - `translation_key` is any stable string; the same value on both files, unique per pair.
 - Use the same `date` (± minutes) and header `image` on both versions.
-- `hidden: true` only removes a post from the home list; it stays in archives, search,
-  categories/tags, the sitemap and the RSS feed.
+- `hidden: true` on a translation removes it from the home list (theme) and from the
+  archive + category/tag post lists (JS in metadata-hook.html). It stays in search,
+  the sitemap and the RSS feed, and category/tag *counts* still include it.
 - **Buttondown:** adding the translation file counts as a new post, so CI creates a
   second **draft** email. Delete or send it from the dashboard as you prefer.
 - Language labels/badges exist for `en` and `es` (`READ_IN` / `BADGE_TITLE` in the
@@ -387,6 +388,10 @@ the About page.
 ### Overridden theme includes / data
 - `_includes/refactor-content.html` — full copy of Chirpy's file with ONE changed line
   (see the comment at its top); re-copy + re-apply on theme upgrades.
+- `_includes/head.html` — copy of Chirpy 7.6.0's head with ONE change: the theme CSS URL
+  gets `?v=<build stamp>` so each deploy busts browser/CDN caches (CF Pages caches CSS
+  for 4h; a stale CSS once rendered the whole site unstyled after enabling
+  `JEKYLL_ENV=production`). Re-copy + re-apply on theme upgrades.
 - `_data/locales/en.yml`, `_data/origin/cors.yml` — partial files, deep-merged over
   the theme's; only list the keys being changed.
 
